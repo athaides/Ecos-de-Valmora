@@ -1,0 +1,5 @@
+Sprites do herói: "Free Swordsman 1-3 Level Pixel Top-Down Sprite Character" da CraftPix.net
+Licença: https://craftpix.net/file-licenses/
+Quadros de 64x64; 4 linhas = frente, esquerda, direita, costas.
+nivel1 = sem armadura, nivel2 = armadura de couro, nivel3 = armadura de ferro.
+Para trocar o personagem: substitua estes PNGs (mesmo formato) e rode node build.js.

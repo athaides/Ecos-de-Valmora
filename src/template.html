@@ -1,0 +1,157 @@
+<title>Ecos de Valmora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<style>
+/*@@CSS@@*/
+</style>
+
+<div id="app">
+  <canvas id="game" aria-label="Mundo do jogo"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" hidden>
+    <div id="player-card" class="panel">
+      <div class="pc-top"><span id="pc-name">Aventureiro</span><span class="lvl">Nv <b id="pc-level">1</b></span></div>
+      <div class="bar hp" title="Vida"><i id="hp-fill"></i><span id="hp-text">60/60</span></div>
+      <div class="bar xp" title="Experiência"><i id="xp-fill"></i><span id="xp-text">0/25 XP</span></div>
+      <div class="pc-gold"><span class="coin"></span><b id="gold">0</b>
+        <span class="pc-stats">ATQ <b id="st-atk">5</b> DEF <b id="st-def">1</b></span></div>
+    </div>
+
+    <div id="target-frame" class="panel" hidden>
+      <div class="tn"><span id="tg-name">Slime</span><small id="tg-lvl">Nv 1</small></div>
+      <div class="bar hp"><i id="tg-fill"></i><span id="tg-text">18/18</span></div>
+    </div>
+
+    <div id="right-col">
+      <div id="minimap-wrap" class="panel">
+        <div class="ph"><span id="region-name">Vila Alvorada</span><button class="mini-btn" data-collapse="minimap-wrap" aria-label="Recolher mapa">–</button></div>
+        <canvas id="minimap" width="192" height="210"></canvas>
+      </div>
+      <div id="tracker" class="panel">
+        <div class="ph"><span>Missões</span><button class="mini-btn" data-collapse="tracker" aria-label="Recolher missões">–</button></div>
+        <div id="tracker-list"></div>
+      </div>
+    </div>
+
+    <div id="log" class="panel">
+      <div class="ph"><span>Mensagens</span><button class="mini-btn" data-collapse="log" aria-label="Recolher mensagens">–</button></div>
+      <div id="log-list" aria-live="polite"></div>
+    </div>
+
+    <div id="actionbar" class="panel">
+      <button class="act" id="btn-potion" title="Usar poção (1)"><span class="k">1</span><span class="ct" id="potion-count">0</span><canvas width="32" height="32" data-icon="pocao"></canvas><span class="lb">Poção</span></button>
+      <button class="act" id="btn-interact" title="Interagir (E)"><span class="k">E</span><canvas width="32" height="32" data-icon="_hand"></canvas><span class="lb" id="interact-label">Interagir</span></button>
+      <button class="act primary" id="btn-attack" title="Atacar (Espaço)"><span class="k">ESP</span><canvas width="32" height="32" data-icon="_sword"></canvas><span class="lb">Atacar</span></button>
+      <span class="sep"></span>
+      <button class="act" id="btn-bag" title="Mochila e equipamentos (I)"><span class="k">I</span><canvas width="32" height="32" data-icon="_bag"></canvas><span class="lb">Mochila</span></button>
+      <button class="act" id="btn-quests" title="Missões (Q)"><span class="k">Q</span><canvas width="32" height="32" data-icon="_scroll"></canvas><span class="lb">Missões</span></button>
+      <button class="act" id="btn-settings" title="Opções (Esc)"><span class="k">ESC</span><canvas width="32" height="32" data-icon="_gear"></canvas><span class="lb">Opções</span></button>
+    </div>
+
+    <div id="tutorial" class="panel" hidden>
+      <span class="tstep" id="tut-step">1/7</span>
+      <span id="tut-text"></span>
+      <button id="tut-skip">Pular tutorial</button>
+    </div>
+
+    <div id="banner"><div class="b1"></div><div class="b2"></div></div>
+    <div id="prompt" hidden></div>
+
+    <div id="joy"><div id="joy-knob"></div></div>
+  </div>
+
+  <!-- ===== Janelas ===== -->
+  <section class="win panel" id="win-bag" hidden aria-label="Mochila">
+    <header><h2>Mochila</h2><button class="x" data-close aria-label="Fechar">×</button></header>
+    <div class="win-body" id="bag-body"></div>
+  </section>
+  <section class="win panel" id="win-quests" hidden aria-label="Missões">
+    <header><h2>Diário de missões</h2><button class="x" data-close aria-label="Fechar">×</button></header>
+    <div class="win-body" id="quests-body"></div>
+  </section>
+  <section class="win panel" id="win-shop" hidden aria-label="Loja">
+    <header><h2 id="shop-title">Loja</h2><button class="x" data-close aria-label="Fechar">×</button></header>
+    <div class="win-body" id="shop-body"></div>
+  </section>
+  <section class="win panel" id="win-settings" hidden aria-label="Opções">
+    <header><h2>Opções</h2><button class="x" data-close aria-label="Fechar">×</button></header>
+    <div class="win-body" id="settings-body"></div>
+  </section>
+  <section class="win panel" id="win-help" hidden aria-label="Controles">
+    <header><h2>Controles</h2><button class="x" data-close aria-label="Fechar">×</button></header>
+    <div class="win-body" id="help-body"></div>
+  </section>
+
+  <div id="dialog" class="panel" hidden>
+    <canvas id="dlg-portrait" width="24" height="24"></canvas>
+    <div class="dlg-main">
+      <div id="dlg-name"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-opts"></div>
+    </div>
+  </div>
+
+  <!-- ===== Telas ===== -->
+  <div id="fade" aria-hidden="true"></div>
+  <canvas id="title-bg" aria-hidden="true"></canvas>
+
+  <div class="screen bg-screen" id="loading-screen">
+    <div class="loading-card">
+      <h1>Ecos de<br>Valmora</h1>
+      <div class="load-bar"><i id="load-fill"></i></div>
+      <p id="load-text">Carregando…</p>
+    </div>
+  </div>
+
+  <div class="screen bg-screen" id="title-screen" hidden>
+    <div class="title-card">
+      <canvas id="title-hero" width="40" height="40"></canvas>
+      <h1>Ecos de<br>Valmora<small>aventura em pixel</small></h1>
+      <p>Explore a Vila Alvorada, enfrente monstros nas florestas e cavernas e desperte o Guardião das Ruínas.</p>
+      <div class="title-btns">
+        <button class="btn gold" id="btn-continue" hidden>Continuar aventura</button>
+        <button class="btn" id="btn-new">Novo jogo</button>
+      </div>
+      <p class="hint" id="title-hint">Mover: WASD, setas ou clique no chão · Atacar: Espaço ou clique no monstro</p>
+    </div>
+  </div>
+
+  <div class="screen bg-screen" id="creator-screen" hidden>
+    <div class="creator panel" role="dialog" aria-label="Criar herói">
+      <h2 id="cr-title">Crie seu herói</h2>
+      <div class="cr-body">
+        <div class="cr-preview">
+          <div class="cr-stage"><canvas id="cr-canvas" width="36" height="36"></canvas></div>
+          <div class="cr-row-btns">
+            <button class="btn sm" id="cr-rot-l" aria-label="Girar para a esquerda">◀</button>
+            <button class="btn sm" id="cr-anim">Parado</button>
+            <button class="btn sm" id="cr-rot-r" aria-label="Girar para a direita">▶</button>
+          </div>
+          <button class="btn sm" id="cr-gear">Experimentar armaduras</button>
+          <p class="cr-gear-name" id="cr-gear-name">Sem equipamento</p>
+        </div>
+        <div class="cr-opts" id="cr-opts"></div>
+      </div>
+      <div class="name-row"><input id="cr-name" maxlength="14" placeholder="Nome do herói" aria-label="Nome do herói" autocomplete="off"></div>
+      <div class="cr-btns">
+        <button class="btn" id="cr-back">Voltar</button>
+        <button class="btn" id="cr-random">Aleatório</button>
+        <button class="btn gold" id="cr-ok">Começar aventura</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="death-screen" hidden>
+    <div class="death-card">
+      <h2>Você desmaiou</h2>
+      <p id="death-text">Os guardas da vila te levaram de volta. Você perdeu um pouco de ouro, mas nada de itens.</p>
+      <button class="btn gold" id="btn-respawn">Acordar na vila</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*@@JS@@*/
+</script>
